@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mein Admin-Webmix</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #1a1a1a; color: white; padding-bottom: 80px; }
+        #content { padding: 40px; text-align: center; }
+        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px; }
+        .box { width: 180px; height: 120px; background: #333; border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        #admin-bar { position: fixed; bottom: 0; width: 100%; background: #000; padding: 15px; border-top: 2px solid #444; display: flex; justify-content: center; gap: 10px; z-index: 1000; }
+        #editor-tools { display: none; gap: 10px; align-items: center; }
+        input, button { padding: 8px 15px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
+        .btn-add { background: #007bff; color: white; }
+        .btn-save { background: #28a745; color: white; }
+        .btn-edit { background: #dc3545; color: white; }
+        [contenteditable="true"] { border: 2px dashed #ff4b2b !important; outline: none; }
+    </style>
+</head>
+<body>
+
+    <!-- DIESER BEREICH WIRD EDITIERT -->
+    <div id="content">
+        <h1 id="main-title" class="editable">Mein Projekt-Webmix</h1>
+        <div class="grid" id="main-grid">
+            <div class="box editable">Kachel 1</div>
+            <div class="box editable">Kachel 2</div>
+        </div>
+    </div>
+
+    <!-- ADMIN LEISTE -->
+    <div id="admin-bar">
+        <div id="login-area">
+            <input type="password" id="passInput" placeholder="Code: 1234">
+            <button onclick="login()">Login</button>
+        </div>
+        <div id="editor-tools">
+            <button class="btn-add" onclick="addBox()">+ Box</button>
+            <button class="btn-edit" id="toggleBtn" onclick="toggleEdit()">Edit: AUS</button>
+            <button class="btn-save" onclick="exportHTML()">Datei speichern (Download)</button>
+        </div>
+    </div>
+
+    <script>
+        // Lädt lokale Änderungen aus dem Browser-Speicher
+        window.onload = () => {
+            const saved = localStorage.getItem('myWebmixData');
+            if (saved) document.getElementById('content').innerHTML = saved;
+        };
+
+        function login() {
+            if (document.getElementById('passInput').value === "1234") {
+                document.getElementById('login-area').style.display = 'none';
+                document.getElementById('editor-tools').style.display = 'flex';
+            }
+        }
+
+        function addBox() {
+            const grid = document.getElementById('main-grid');
+            const box = document.createElement('div');
+            box.className = 'box editable';
+            box.innerText = 'Neues Feld';
+            grid.appendChild(box);
+            save();
+        }
+
+        function toggleEdit() {
+            const elements = document.querySelectorAll('.editable');
+            const btn = document.getElementById('toggleBtn');
+            const active = elements[0].contentEditable === "true";
+            elements.forEach(el => el.contentEditable = !active);
+            btn.innerText = active ? "Edit: AUS" : "Edit: AN";
+            if(active) save();
+        }
+
+        function save() {
+            localStorage.setItem('myWebmixData', document.getElementById('content').innerHTML);
+        }
+
+        function exportHTML() {
+            const html = document.documentElement.outerHTML;
+            const blob = new Blob([html], {type: 'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            a.click();
+        }
+    </script>
+</body>
+</html>
